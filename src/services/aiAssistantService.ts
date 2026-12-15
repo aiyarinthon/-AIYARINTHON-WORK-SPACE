@@ -40,7 +40,14 @@ export async function askAiAssistant(
     signal,
   });
 
-  const payload = (await res.json()) as Partial<AiAssistantRawResponse> & { error?: string };
+  const text = await res.text();
+  let payload: Partial<AiAssistantRawResponse> & { error?: string };
+  try {
+    payload = JSON.parse(text) as Partial<AiAssistantRawResponse> & { error?: string };
+  } catch {
+    throw new Error('ผู้ช่วย AI ยังไม่พร้อมใช้งานในโหมดนี้ กรุณาใช้ผลการค้นหาด้านล่างแทนค่ะ');
+  }
+
   if (!res.ok) {
     throw new Error(payload.error || 'ไม่สามารถเชื่อมต่อผู้ช่วย AI ได้ในขณะนี้');
   }

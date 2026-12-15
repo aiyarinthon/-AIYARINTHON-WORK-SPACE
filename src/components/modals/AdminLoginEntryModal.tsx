@@ -90,15 +90,23 @@ export function AdminLoginEntryModal({
           setNeedsSetup(status.needsSetup);
           setDashboardData(null);
         }
-      } catch {
+      } catch (err: unknown) {
         if (active) {
           onSetAdminToken(null);
           setDashboardData(null);
           try {
             const status = await fetchAdminStatus();
             if (active) setNeedsSetup(status.needsSetup);
-          } catch {
-            // keep login view
+          } catch (statusErr: unknown) {
+            if (active) {
+              setErrorMsg(
+                statusErr instanceof Error
+                  ? statusErr.message
+                  : err instanceof Error
+                  ? err.message
+                  : 'ไม่สามารถเชื่อมต่อระบบเข้าสู่ระบบได้ในขณะนี้'
+              );
+            }
           }
         }
       } finally {

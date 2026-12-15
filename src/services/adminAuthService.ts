@@ -25,12 +25,25 @@ export interface AdminDashboardSummary {
   mode: string;
 }
 
+async function parseJsonSafely<T>(res: Response, fallbackError: string): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(fallbackError);
+  }
+}
+
 export async function fetchAdminStatus(): Promise<AdminStatusResponse> {
   const res = await fetch('/api/admin/status');
-  if (!res.ok) {
-    throw new Error('ไม่สามารถตรวจสอบสถานะผู้ดูแลระบบได้');
+  const data = await parseJsonSafely<Partial<AdminStatusResponse> & { error?: string }>(
+    res,
+    'เซิร์ฟเวอร์ตรวจสอบสิทธิ์ยังไม่พร้อมใช้งาน กรุณารีเฟรชหน้าหรือเปิดผ่าน Development URL ค่ะ'
+  );
+  if (!res.ok || typeof data.needsSetup !== 'boolean') {
+    throw new Error(data.error || 'ไม่สามารถตรวจสอบสถานะผู้ดูแลระบบได้');
   }
-  return (await res.json()) as AdminStatusResponse;
+  return data as AdminStatusResponse;
 }
 
 export async function setupAdminPasscode(password: string): Promise<AdminAuthSuccess> {
@@ -39,7 +52,10 @@ export async function setupAdminPasscode(password: string): Promise<AdminAuthSuc
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
   });
-  const data = (await res.json()) as Partial<AdminAuthSuccess> & { error?: string };
+  const data = await parseJsonSafely<Partial<AdminAuthSuccess> & { error?: string }>(
+    res,
+    'ไม่สามารถเชื่อมต่อระบบตั้งรหัสผ่านได้ในขณะนี้'
+  );
   if (!res.ok || !data.token || !data.admin) {
     throw new Error(data.error || 'ไม่สามารถตั้งค่ารหัสผ่านได้');
   }
@@ -52,7 +68,10 @@ export async function loginAdminWithPasscode(password: string): Promise<AdminAut
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
   });
-  const data = (await res.json()) as Partial<AdminAuthSuccess> & { error?: string };
+  const data = await parseJsonSafely<Partial<AdminAuthSuccess> & { error?: string }>(
+    res,
+    'ไม่สามารถเชื่อมต่อระบบเข้าสู่ระบบได้ในขณะนี้ กรุณาลองใหม่อีกครั้งค่ะ'
+  );
   if (!res.ok || !data.token || !data.admin) {
     throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
   }
@@ -65,7 +84,10 @@ export async function fetchAdminDashboard(token: string): Promise<AdminDashboard
       Authorization: `Bearer ${token}`,
     },
   });
-  const data = (await res.json()) as Partial<AdminDashboardSummary> & { error?: string };
+  const data = await parseJsonSafely<Partial<AdminDashboardSummary> & { error?: string }>(
+    res,
+    'ไม่สามารถโหลดข้อมูลผู้ดูแลระบบได้ในขณะนี้'
+  );
   if (!res.ok || !data.stats || !data.admin) {
     throw new Error(data.error || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
   }

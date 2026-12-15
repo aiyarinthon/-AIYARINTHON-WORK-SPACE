@@ -9,7 +9,7 @@ import {
   SAMPLE_DOCUMENTS,
   SAMPLE_QUICK_ACCESS_SYSTEMS,
   SAMPLE_WORKFLOWS,
-} from './src/data/mockWorkspaceData';
+} from './src/data/mockWorkspaceData.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -345,6 +345,10 @@ app.post('/api/ai-assistant', async (req, res) => {
     const message = err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการเชื่อมต่อผู้ช่วย AI';
     res.status(502).json({ error: message });
   }
+});
+
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'ไม่พบปลายทาง API ที่ร้องขอ' });
 });
 
 async function startServer() {
