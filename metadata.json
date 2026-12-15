@@ -1,0 +1,6 @@
+{
+  "name": "AIYARINTHON WORK SPACE",
+  "description": "Public Health Knowledge & Workflow Management — ศูนย์รวมขั้นตอนการทำงาน คู่มือปฏิบัติงาน และระบบงานของนักวิชาการสาธารณสุข",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
